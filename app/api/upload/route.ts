@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error("PDF Parsing/Summarization Error:", error);
     return NextResponse.json(
-      { error: "Failed to parse and summarize the document." },
+      { error: `Failed to parse and summarize the document: ${error.message || error}` },
       { status: 500 }
     );
   }
