@@ -1,58 +1,53 @@
 # MediEvidence AI
 
-**A RAG-based medical research assistant that gives citation-backed answers — never unsourced claims.**
+**An educational prototype for exploring medical research with an AI chat interface and document summaries.**
 
-Large language models hallucinate. In most domains that's annoying; in medicine it's dangerous. MediEvidence AI is my attempt at solving that: every answer it gives is grounded in retrieved documents from trusted medical sources, with citations you can click and verify.
+Built as an IBM SkillsBuild capstone, MediEvidence AI explores how language models might support research. This implementation sends prompts to an external language model; it is not a verified retrieval-augmented generation (RAG) system.
 
-## What it does
+## What is implemented
 
-- **Ask medical research questions** and get answers backed by real citations, not model memory
-- **Upload research PDFs** and query them directly — the app chunks, embeds, and retrieves from your own documents
-- **Drug safety lookups** via openFDA drug labels, DailyMed, and RxNorm
-- **PubMed integration** for retrieving peer-reviewed literature
-- **Clean chat interface** that shows exactly which source each claim came from
+- **Research chat:** the server sends questions to Groq and asks the model to include references. These references are model-generated, not independently retrieved or verified.
+- **Document summaries:** the main chat supports PDF and DOCX uploads, extracts text, and sends up to the first 8,000 characters to Groq. Summaries may omit later content; this is not document-wide retrieval or question answering.
+- **Research-focused interface:** the home page provides chat, document-upload, and medication-question modes. The medication mode uses general AI chat, not a validated drug-interaction service.
 
-## How it works (RAG pipeline)
+## Roadmap (not implemented)
 
-1. **Ingest** — documents (PubMed abstracts, uploaded PDFs, drug labels) are chunked and embedded into a vector store
-2. **Retrieve** — a user question is embedded and matched against stored chunks to find the most relevant evidence
-3. **Generate** — the LLM answers *only* from the retrieved context, and each statement is linked back to its source
-4. **Cite** — the UI renders inline citations so users can verify every claim
+- Retrieval from PubMed, ClinicalTrials.gov, openFDA, DailyMed, and RxNorm.
+- Document chunking, embeddings, vector search, and source-linked answers.
+- Reliable citation validation and a dedicated drug-safety backend.
 
-This means the model can say "I don't have evidence for that" instead of making something up.
-
-## Data sources
-
-| Source | Used for |
-|---|---|
-| PubMed | Peer-reviewed research papers and abstracts |
-| Uploaded PDFs | User's own research documents |
-| openFDA | Official drug label data |
-| DailyMed | Medication package inserts |
-| RxNorm | Standardized drug naming and relationships |
+The separate Document Intelligence and Drug Safety Checker pages are incomplete prototypes. Source badges in the current UI do not establish that an external data source is connected. The source-status endpoint reports PubMed, ClinicalTrials.gov, and openFDA as disconnected.
 
 ## Tech stack
 
 - **Frontend:** Next.js, React, TypeScript, Tailwind CSS
-- **AI:** Retrieval-Augmented Generation (embeddings + vector search + LLM)
-- **APIs:** PubMed E-utilities, openFDA, DailyMed, RxNorm
+- **Server:** Next.js API routes, Groq SDK
+- **Document extraction:** pdf-parse and Mammoth
 
 ## Running locally
+
+Use Node.js 20.9 or newer and npm.
 
 ```bash
 git clone https://github.com/vvanshverma148-star/Medi-Evidence-AI.git
 cd Medi-Evidence-AI
-npm install
+npm ci
+cp .env.example .env.local
+```
+
+Open `.env.local` and set `GROQ_API_KEY` using a key from the [Groq console](https://console.groq.com/keys). The server-only key is required for chat and document summaries. Never commit `.env.local` or paste a real key into `.env.example`.
+
+```bash
 npm run dev
 ```
 
-Then open [http://localhost:3000](http://localhost:3000).
-
-You'll need to set the required API keys in a `.env.local` file (see `.env.example`).
+Then open [http://localhost:3000](http://localhost:3000). On Windows Command Prompt, use `copy .env.example .env.local` instead of `cp`.
 
 ## Disclaimer
 
-MediEvidence AI is a research and educational tool. It is **not** a substitute for professional medical advice, diagnosis, or treatment.
+MediEvidence AI is for research and education only. Generated answers, citations, and medication information may be incorrect, incomplete, or fabricated. Verify against original sources. It is **not** a substitute for professional medical advice, diagnosis, or treatment; do not use it for clinical or medication decisions.
+
+Chat prompts and extracted document text are sent to Groq, an external AI service. Do not upload confidential documents, identifiable patient information, or other sensitive data.
 
 ---
 
